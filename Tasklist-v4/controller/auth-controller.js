@@ -1,10 +1,18 @@
 const userService = require('../service/user-service');
 
 exports.getLogin = (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/');
+    }
+
     res.render('login', { error: null });
 };
 
 exports.login = async (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/');
+    }
+
     const email = typeof req.body.email === 'string'
         ? req.body.email.trim().toLowerCase()
         : '';

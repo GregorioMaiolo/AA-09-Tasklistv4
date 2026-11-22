@@ -1,6 +1,10 @@
 const userService = require('../service/user-service');
 
 exports.getRegistration = (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/');
+    }
+
     res.render('register', {
         email: '',
         error: null,
@@ -9,6 +13,10 @@ exports.getRegistration = (req, res) => {
 };
 
 exports.registerUser = async (req, res) => {
+    if (req.session.userId) {
+        return res.redirect('/');
+    }
+
     const email = typeof req.body.email === 'string'
         ? req.body.email.trim().toLowerCase()
         : '';
@@ -33,7 +41,8 @@ exports.registerUser = async (req, res) => {
     }
 
     try {
-        await userService.registerUser({ email, password });
+        const user = await userService.registerUser({ email, password });
+        req.session.userId = user.id;
         res.redirect('/');
     } catch (error) {
         if (error.code === 'P2002') {
