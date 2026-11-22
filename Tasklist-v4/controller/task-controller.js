@@ -45,17 +45,9 @@ exports.getTasks = async (req, res) => {
 
 // Formular für neue Aufgabe anzeigen
 exports.getNewTask = (req, res) => {
-    userService.getAllUsers()
-        .then((users) => {
-            res.render('new-task', {
-                minDueDate: formatToday(),
-                users
-            });
-        })
-        .catch((error) => {
-            console.error('Die Benutzer für das Formular konnten nicht geladen werden:', error);
-            res.status(503).send('Die Benutzer konnten nicht geladen werden. Die Datenbank ist momentan nicht erreichbar.');
-        });
+    res.render('new-task', {
+        minDueDate: formatToday()
+    });
 };
 
 // Neue Aufgabe erstellen
@@ -63,10 +55,6 @@ exports.createTask = async (req, res) => {
     const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
     const description = typeof req.body.description === 'string' ? req.body.description.trim() : '';
     const dueDate = req.body.dueDate;
-    const assignedToValue = typeof req.body.assignedToId === 'string'
-        ? req.body.assignedToId
-        : '';
-    const assignedToId = assignedToValue === '' ? null : Number(assignedToValue);
 
     if (!title || !isValidDate(dueDate)) {
         return res.status(400).send('Ungültige Eingabe: Titel und ein gültiges Fälligkeitsdatum sind erforderlich.');
@@ -76,21 +64,10 @@ exports.createTask = async (req, res) => {
         return res.status(400).send('Ungültige Eingabe: Das Fälligkeitsdatum darf nicht in der Vergangenheit liegen.');
     }
 
-    if (assignedToId !== null && (!Number.isInteger(assignedToId) || assignedToId <= 0)) {
-        return res.status(400).send('Ungültige Benutzerzuweisung.');
-    }
-
     try {
         const admin = await userService.getAdmin();
         if (!admin) {
             return res.status(503).send('Die Aufgabe kann nicht erstellt werden, da kein Admin-Benutzer vorhanden ist.');
-        }
-
-        if (assignedToId !== null) {
-            const assignedUser = await userService.getUserById(assignedToId);
-            if (!assignedUser) {
-                return res.status(404).send('Der ausgewählte Benutzer existiert nicht.');
-            }
         }
 
         await taskService.createTask({
@@ -99,7 +76,7 @@ exports.createTask = async (req, res) => {
             dueDate: new Date(`${dueDate}T00:00:00.000Z`),
             done: false,
             createdById: admin.id,
-            assignedToId
+            assignedToId: null
         });
 
         res.redirect('/');
