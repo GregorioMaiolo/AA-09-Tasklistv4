@@ -29,14 +29,19 @@ const formatToday = () => {
 // Startseite anzeigen
 exports.getTasks = async (req, res) => {
     try {
-        const tasks = await taskService.getAllTasks();
-        const users = await userService.getAllUsers();
+        const [tasks, users, currentUser] = await Promise.all([
+            taskService.getAllTasks(),
+            userService.getAllUsers(),
+            req.session.userId
+                ? userService.getUserById(req.session.userId)
+                : Promise.resolve(null)
+        ]);
         const viewTasks = tasks.map((task) => ({
             ...task,
             dueDate: formatDate(task.dueDate)
         }));
 
-        res.render('index', { tasks: viewTasks, users });
+        res.render('index', { tasks: viewTasks, users, currentUser });
     } catch (error) {
         console.error('Die Aufgaben konnten nicht aus der Datenbank geladen werden:', error);
         res.status(503).send('Die Aufgaben konnten nicht geladen werden. Die Datenbank ist momentan nicht erreichbar.');

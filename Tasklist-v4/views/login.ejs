@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anmelden</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/skeleton/2.0.4/skeleton.min.css">
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        body {
+            color: #222;
+            background-color: #fff;
+        }
+
+        input {
+            color: #222 !important;
+            background-color: #fff !important;
+            caret-color: #222;
+            -webkit-text-fill-color: #222;
+        }
+
+        p[role="alert"] {
+            padding: 10px 12px;
+            border-left: 4px solid #c0392b;
+            color: #8e2a20;
+            background-color: #fdecea;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Anmelden</h1>
+
+        <% if (error) { %>
+            <p role="alert"><%= error %></p>
+        <% } %>
+
+        <form action="/login" method="POST">
+            <label for="email">E-Mail-Adresse</label>
+            <input class="u-full-width" type="email" id="email" name="email" required>
+
+            <label for="password">Passwort</label>
+            <input class="u-full-width" type="password" id="password" name="password" required>
+
+            <button class="button-primary" type="submit">Anmelden</button>
+            <a href="/" class="button">Abbrechen</a>
+        </form>
+    </div>
+</body>
+
+</html>

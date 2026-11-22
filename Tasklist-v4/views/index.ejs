@@ -64,6 +64,14 @@
     <a href="/benutzer" class="button">
         Benutzer
     </a>
+    <% if (currentUser) { %>
+        <span>Angemeldet als <%= currentUser.email %></span>
+        <form action="/logout" method="POST" style="display: inline;">
+            <button type="submit">Abmelden</button>
+        </form>
+    <% } else { %>
+        <a href="/login" class="button">Anmelden</a>
+    <% } %>
     <div class="container">
         <% if (tasks && tasks.length> 0) { %>
             <table>

@@ -32,6 +32,28 @@ exports.getUserById = (id) =>
         }
     });
 
+exports.authenticateUser = async (email, password) => {
+    const user = await prisma.user.findUnique({
+        where: { email },
+        select: {
+            id: true,
+            email: true,
+            password: true,
+            role: true
+        }
+    });
+
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+        return null;
+    }
+
+    return {
+        id: user.id,
+        email: user.email,
+        role: user.role
+    };
+};
+
 exports.updateRole = (id, role) =>
     prisma.user.update({
         where: { id },
