@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aufgabenliste</title>
+
+
+    <!-- Normalize CSS (Voraussetzung für Skeleton) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css">
+    <!-- Skeleton CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/skeleton/2.0.4/skeleton.min.css">
+
+    <style>
+        .done .task-text {
+            text-decoration: line-through;
+        }
+
+        .assignment-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+        }
+
+        .assignment-form select {
+            width: auto;
+            min-width: 180px;
+            max-width: 220px;
+            margin: 0;
+            color: #222 !important;
+            background-color: #fff !important;
+            -webkit-text-fill-color: #222;
+        }
+
+        .assignment-form select:focus {
+            color: #222 !important;
+            background-color: #fff !important;
+            -webkit-text-fill-color: #222;
+        }
+
+        .assignment-cell {
+            min-width: 220px;
+        }
+
+        .assignment-form label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 400;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Aufgabenliste v1</h1>
+
+    <a href="/aufgaben/neu" class="button button-primary">
+        Neue Aufgabe
+    </a>
+    <a href="/registrieren" class="button">
+        Registrieren
+    </a>
+    <a href="/benutzer" class="button">
+        Benutzer
+    </a>
+    <div class="container">
+        <% if (tasks && tasks.length> 0) { %>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Titel</th>
+                        <th>Beschreibung</th>
+                        <th>Fälligkeitsdatum</th>
+                        <th>Erstellt von</th>
+                        <th>Zugewiesen an</th>
+                        <th>Status</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% tasks.forEach(task=> { %>
+                        <tr class="<%= task.done ? 'done' : '' %>">
+                            <td>
+                                <%= task.id %>
+                            </td>
+                            <td class="task-text">
+                                    <%= task.title %>
+                                </td>
+                            <td class="task-text">
+                                <%= task.description %>
+                            </td>
+                            <td class="task-text">
+                                <%= task.dueDate %>
+                            </td>
+                            <td class="task-text">
+                                <%= task.createdBy ? task.createdBy.email : 'Unbekannt' %>
+                            </td>
+                            <td class="assignment-cell">
+                                <% if (task.done) { %>
+                                    <span class="task-text">
+                                        <%= task.assignedTo ? task.assignedTo.email : 'Nicht zugewiesen' %>
+                                    </span>
+                                <% } else { %>
+                                    <form class="assignment-form" action="/aufgaben/<%= task.id %>/zuweisen" method="POST">
+                                        <label for="assignment-<%= task.id %>">
+                                            Aktuell: <%= task.assignedTo ? task.assignedTo.email : 'Nicht zugewiesen' %>
+                                        </label>
+                                        <select
+                                            id="assignment-<%= task.id %>"
+                                            name="assignedToId"
+                                            aria-label="Zuweisung ändern für Aufgabe <%= task.id %>"
+                                            onchange="this.form.submit()"
+                                        >
+                                            <option value="" <%= !task.assignedTo ? 'selected' : '' %>>Nicht zugewiesen</option>
+                                            <% users.forEach((user) => { %>
+                                                <option
+                                                    value="<%= user.id %>"
+                                                    <%= task.assignedTo && task.assignedTo.id === user.id ? 'selected' : '' %>
+                                                ><%= user.email %></option>
+                                            <% }) %>
+                                        </select>
+                                    </form>
+                                <% } %>
+                            </td>
+                            <td>
+                                <% if (task.done) { %>
+                                    <span>Erledigt</span>
+                                    <% } else { %>
+                                        <span>Offen</span>
+                                        <% } %>
+                            </td>
+                            <td>
+
+                                <% if (!task.done) { %>
+                                    <form action="/aufgaben/<%= task.id %>/erledigt" method="POST">
+                                        <button type="submit">
+                                            Erledigen
+                                        </button>
+                                    </form>
+                                    <% } %>
+
+                                        <form action="/aufgaben/<%= task.id %>/loeschen" method="POST">
+                                            <button type="submit">
+                                                Löschen
+                                            </button>
+                                        </form>
+
+                            </td>
+                        </tr>
+                        <% }); %>
+                </tbody>
+            </table>
+            <% } else { %>
+                <p>Keine Aufgaben vorhanden.</p>
+                <% } %>
+    </div>
+</body>
+
+</html>
