@@ -13,3 +13,17 @@ HTTP ist zustandslos. Das bedeutet, dass der Server bei jeder Anfrage nicht auto
 ### 3. Warum ist der Standard-MemoryStore von express-session für den Produktivbetrieb ungeeignet?
 
 Der MemoryStore speichert Sessions direkt im Arbeitsspeicher des Servers. Dadurch gehen alle Sessions verloren, wenn der Server neu gestartet wird. Ausserdem ist der MemoryStore nicht für grössere Anwendungen geeignet, da er Speicher nicht zuverlässig freigibt und bei vielen Sessions immer mehr Arbeitsspeicher verbrauchen kann. Für den Produktivbetrieb sollte deshalb ein geeigneter externer Session-Store verwendet werden, beispielsweise eine Datenbank.
+
+## Aufgabe 4 – Routen schützen
+
+Die Middleware lädt bei jeder Anfrage den Benutzer anhand der in der Session gespeicherten Benutzer-ID aus der Datenbank. Dadurch sind Rollenänderungen sofort wirksam. Der geladene Benutzer steht als `req.currentUser` und für die Views als `res.locals.currentUser` zur Verfügung.
+
+`requireLogin` schützt die Startseite und alle Aufgaben-Routen. Nicht angemeldete Besucher werden auf `/login` weitergeleitet.
+
+`requireAdmin` prüft zusätzlich die Rolle des angemeldeten Benutzers. Angemeldete Benutzer ohne Rolle `admin` erhalten den HTTP-Status 403.
+
+### Browser-Test
+
+- Ohne Anmeldung: Aufruf von `/` und `/aufgaben/neu` führt zu einer Weiterleitung auf `/login`. Aufruf von `/benutzer` führt ebenfalls zu `/login`.
+- Mit einem normalen Benutzer: Geschützte Aufgaben-Seiten sind erreichbar, wenn der Benutzer angemeldet ist. Aufruf von `/benutzer` wird mit HTTP 403 abgelehnt.
+- Mit einem Administrator: `/benutzer` ist erreichbar und liefert HTTP 200.

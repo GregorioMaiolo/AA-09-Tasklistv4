@@ -1,7 +1,7 @@
 const userService = require('../service/user-service');
 
 exports.getRegistration = (req, res) => {
-    if (req.session.userId) {
+    if (req.currentUser) {
         return res.redirect('/');
     }
 
@@ -13,7 +13,7 @@ exports.getRegistration = (req, res) => {
 };
 
 exports.registerUser = async (req, res) => {
-    if (req.session.userId) {
+    if (req.currentUser) {
         return res.redirect('/');
     }
 
