@@ -1,4 +1,5 @@
 const userService = require('../service/user-service');
+const { regenerateUserSession } = require('../middleware/auth-middleware');
 
 exports.getLogin = (req, res) => {
     if (req.currentUser) {
@@ -28,7 +29,7 @@ exports.login = async (req, res) => {
             });
         }
 
-        req.session.userId = user.id;
+        await regenerateUserSession(req, user.id);
         res.redirect('/');
     } catch (error) {
         console.error('Die Anmeldung ist fehlgeschlagen:', error);

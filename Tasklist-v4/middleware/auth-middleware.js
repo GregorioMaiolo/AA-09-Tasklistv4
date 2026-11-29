@@ -1,5 +1,25 @@
 const userService = require('../service/user-service');
 
+exports.regenerateUserSession = (req, userId) =>
+    new Promise((resolve, reject) => {
+        req.session.regenerate((regenerateError) => {
+            if (regenerateError) {
+                regenerateError.code = 'SESSION_ERROR';
+                return reject(regenerateError);
+            }
+
+            req.session.userId = userId;
+            req.session.save((saveError) => {
+                if (saveError) {
+                    saveError.code = 'SESSION_ERROR';
+                    return reject(saveError);
+                }
+
+                resolve();
+            });
+        });
+    });
+
 exports.loadCurrentUser = async (req, res, next) => {
     res.locals.currentUser = null;
     req.currentUser = null;

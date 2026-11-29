@@ -20,7 +20,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        maxAge: 2 * 60 * 60 * 1000, // 2 Stunden
+        secure: process.env.NODE_ENV === 'production'
+    }
 }));
 app.use(authMiddleware.loadCurrentUser);
 

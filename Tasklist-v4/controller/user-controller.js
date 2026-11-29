@@ -1,4 +1,5 @@
 const userService = require('../service/user-service');
+const { regenerateUserSession } = require('../middleware/auth-middleware');
 
 exports.getRegistration = (req, res) => {
     if (req.currentUser) {
@@ -42,9 +43,18 @@ exports.registerUser = async (req, res) => {
 
     try {
         const user = await userService.registerUser({ email, password });
-        req.session.userId = user.id;
+        await regenerateUserSession(req, user.id);
         res.redirect('/');
     } catch (error) {
+        if (error.code === 'SESSION_ERROR') {
+            console.error('Das Konto wurde erstellt, die Anmeldung konnte aber nicht gestartet werden:', error);
+            return res.status(503).render('register', {
+                email,
+                error: 'Das Konto wurde erstellt, die automatische Anmeldung ist aber fehlgeschlagen. Bitte melden Sie sich an.',
+                statusCode: 503
+            });
+        }
+
         if (error.code === 'P2002') {
             return res.status(409).render('register', {
                 email,

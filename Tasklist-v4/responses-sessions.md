@@ -27,3 +27,14 @@ Die Middleware lädt bei jeder Anfrage den Benutzer anhand der in der Session ge
 - Ohne Anmeldung: Aufruf von `/` und `/aufgaben/neu` führt zu einer Weiterleitung auf `/login`. Aufruf von `/benutzer` führt ebenfalls zu `/login`.
 - Mit einem normalen Benutzer: Geschützte Aufgaben-Seiten sind erreichbar, wenn der Benutzer angemeldet ist. Aufruf von `/benutzer` wird mit HTTP 403 abgelehnt.
 - Mit einem Administrator: `/benutzer` ist erreichbar und liefert HTTP 200.
+
+## Aufgabe 7 – Session-Sicherheit
+
+Nach erfolgreichem Login und erfolgreicher Registrierung wird die Session mit `req.session.regenerate()` erneuert. Dadurch erhält der Benutzer eine neue Session-ID. Das erschwert Session-Fixation: Eine vor der Anmeldung bekannte oder vom Angreifer festgelegte Session-ID bleibt nach dem Login nicht gültig.
+
+Das Session-Cookie ist mit folgenden Optionen konfiguriert:
+
+- `httpOnly`: JavaScript im Browser kann das Cookie nicht auslesen. Das erschwert den Diebstahl der Session-ID durch eingeschleusten JavaScript-Code, etwa bei XSS.
+- `sameSite: 'lax'`: Das Cookie wird bei den meisten Cross-Site-Anfragen nicht mitgesendet. Das reduziert das Risiko von CSRF-Angriffen; es ersetzt keinen vollständigen CSRF-Schutz.
+- `maxAge`: Das Cookie läuft nach zwei Stunden ab. Das begrenzt, wie lange eine gestohlene Session-ID verwendet werden kann.
+- `secure` in Produktion: Das Cookie wird nur über HTTPS übertragen. Dadurch wird das Mitlesen der Session-ID über unverschlüsselte Verbindungen verhindert.
