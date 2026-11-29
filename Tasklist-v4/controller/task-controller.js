@@ -26,11 +26,16 @@ const formatToday = () => {
     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 };
 
+const canManageTask = (task, user) =>
+    user.role === 'admin' ||
+    task.createdById === user.id ||
+    task.assignedToId === user.id;
+
 // Startseite anzeigen
 exports.getTasks = async (req, res) => {
     try {
         const [tasks, users] = await Promise.all([
-            taskService.getAllTasks(),
+            taskService.getAllTasks(req.currentUser),
             req.currentUser.role === 'admin'
                 ? userService.getAllUsers()
                 : Promise.resolve([])
@@ -69,17 +74,12 @@ exports.createTask = async (req, res) => {
     }
 
     try {
-        const admin = await userService.getAdmin();
-        if (!admin) {
-            return res.status(503).send('Die Aufgabe kann nicht erstellt werden, da kein Admin-Benutzer vorhanden ist.');
-        }
-
         await taskService.createTask({
             title,
             description: description || null,
             dueDate: new Date(`${dueDate}T00:00:00.000Z`),
             done: false,
-            createdById: admin.id,
+            createdById: req.currentUser.id,
             assignedToId: null
         });
 
@@ -93,11 +93,18 @@ exports.createTask = async (req, res) => {
 // Aufgabe als erledigt markieren
 exports.completeTask = async (req, res) => {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).send('Ungültige Aufgaben-ID.');
+    }
 
     try {
         const task = await taskService.getTaskById(id);
         if (!task) {
             return res.status(404).send('Aufgabe nicht gefunden.');
+        }
+
+        if (!canManageTask(task, req.currentUser)) {
+            return res.status(403).send('Du bist nicht berechtigt, diese Aufgabe zu erledigen.');
         }
 
         await taskService.completeTask(id);
@@ -111,11 +118,18 @@ exports.completeTask = async (req, res) => {
 // Aufgabe löschen
 exports.deleteTask = async (req, res) => {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).send('Ungültige Aufgaben-ID.');
+    }
 
     try {
         const task = await taskService.getTaskById(id);
         if (!task) {
             return res.status(404).send('Aufgabe nicht gefunden.');
+        }
+
+        if (!canManageTask(task, req.currentUser)) {
+            return res.status(403).send('Du bist nicht berechtigt, diese Aufgabe zu löschen.');
         }
 
         await taskService.deleteTask(id);

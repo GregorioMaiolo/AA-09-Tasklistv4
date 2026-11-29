@@ -58,9 +58,6 @@
     <a href="/aufgaben/neu" class="button button-primary">
         Neue Aufgabe
     </a>
-    <a href="/registrieren" class="button">
-        Registrieren
-    </a>
     <% if (currentUser) { %>
         <% if (currentUser.role === 'admin') { %>
             <a href="/benutzer" class="button">Benutzer</a>
@@ -140,20 +137,21 @@
                                         <% } %>
                             </td>
                             <td>
-
-                                <% if (!task.done) { %>
-                                    <form action="/aufgaben/<%= task.id %>/erledigt" method="POST">
-                                        <button type="submit">
-                                            Erledigen
-                                        </button>
-                                    </form>
+                                <% if (
+                                    currentUser.role === 'admin' ||
+                                    (task.createdBy && task.createdBy.id === currentUser.id) ||
+                                    (task.assignedTo && task.assignedTo.id === currentUser.id)
+                                ) { %>
+                                    <% if (!task.done) { %>
+                                        <form action="/aufgaben/<%= task.id %>/erledigt" method="POST">
+                                            <button type="submit">Erledigen</button>
+                                        </form>
                                     <% } %>
 
-                                        <form action="/aufgaben/<%= task.id %>/loeschen" method="POST">
-                                            <button type="submit">
-                                                Löschen
-                                            </button>
-                                        </form>
+                                    <form action="/aufgaben/<%= task.id %>/loeschen" method="POST">
+                                        <button type="submit">Löschen</button>
+                                    </form>
+                                <% } %>
 
                             </td>
                         </tr>

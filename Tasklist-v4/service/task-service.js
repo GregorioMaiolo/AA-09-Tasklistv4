@@ -2,8 +2,18 @@ const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
-exports.getAllTasks = () =>
+exports.getAllTasks = (user) =>
     prisma.task.findMany({
+        ...(user.role === 'admin'
+            ? {}
+            : {
+                where: {
+                    OR: [
+                        { createdById: user.id },
+                        { assignedToId: user.id }
+                    ]
+                }
+            }),
         orderBy: [
             { done: 'asc' },
             { dueDate: 'asc' }
