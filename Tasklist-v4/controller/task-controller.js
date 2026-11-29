@@ -31,7 +31,9 @@ exports.getTasks = async (req, res) => {
     try {
         const [tasks, users] = await Promise.all([
             taskService.getAllTasks(),
-            userService.getAllUsers()
+            req.currentUser.role === 'admin'
+                ? userService.getAllUsers()
+                : Promise.resolve([])
         ]);
         const viewTasks = tasks.map((task) => ({
             ...task,

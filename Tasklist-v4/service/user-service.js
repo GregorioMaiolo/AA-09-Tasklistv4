@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const { PrismaClient } = require('@prisma/client');
+const { Prisma, PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
@@ -55,9 +55,34 @@ exports.authenticateUser = async (email, password) => {
 };
 
 exports.updateRole = (id, role) =>
-    prisma.user.update({
-        where: { id },
-        data: { role }
+    prisma.$transaction(async (transaction) => {
+        const user = await transaction.user.findUnique({
+            where: { id },
+            select: { role: true }
+        });
+
+        if (!user) {
+            return null;
+        }
+
+        if (user.role === 'admin' && role === 'user') {
+            const adminCount = await transaction.user.count({
+                where: { role: 'admin' }
+            });
+
+            if (adminCount <= 1) {
+                const error = new Error('Der letzte Administrator darf nicht herabgestuft werden.');
+                error.code = 'LAST_ADMIN';
+                throw error;
+            }
+        }
+
+        return transaction.user.update({
+            where: { id },
+            data: { role }
+        });
+    }, {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable
     });
 
 exports.createOrUpdateUser = async ({

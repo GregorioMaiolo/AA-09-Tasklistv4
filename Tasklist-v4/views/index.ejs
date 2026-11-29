@@ -61,10 +61,10 @@
     <a href="/registrieren" class="button">
         Registrieren
     </a>
-    <a href="/benutzer" class="button">
-        Benutzer
-    </a>
     <% if (currentUser) { %>
+        <% if (currentUser.role === 'admin') { %>
+            <a href="/benutzer" class="button">Benutzer</a>
+        <% } %>
         <span>Angemeldet als <%= currentUser.email %></span>
         <form action="/logout" method="POST" style="display: inline;">
             <button type="submit">Abmelden</button>
@@ -106,7 +106,7 @@
                                 <%= task.createdBy ? task.createdBy.email : 'Unbekannt' %>
                             </td>
                             <td class="assignment-cell">
-                                <% if (task.done) { %>
+                                <% if (task.done || currentUser.role !== 'admin') { %>
                                     <span class="task-text">
                                         <%= task.assignedTo ? task.assignedTo.email : 'Nicht zugewiesen' %>
                                     </span>

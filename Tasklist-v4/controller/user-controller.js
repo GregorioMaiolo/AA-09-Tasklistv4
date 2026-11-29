@@ -105,6 +105,10 @@ exports.updateRole = async (req, res) => {
         await userService.updateRole(id, role);
         res.redirect('/benutzer');
     } catch (error) {
+        if (error.code === 'LAST_ADMIN') {
+            return res.status(409).send('Der letzte Administrator darf nicht herabgestuft werden.');
+        }
+
         console.error('Die Benutzerrolle konnte nicht geändert werden:', error);
         res.status(503).send('Die Benutzerrolle konnte nicht gespeichert werden. Die Datenbank ist momentan nicht erreichbar.');
     }
